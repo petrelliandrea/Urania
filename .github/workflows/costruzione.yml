@@ -1,0 +1,91 @@
+# Costruisce l'installatore Windows e i dmg per Mac a ogni modifica caricata.
+# Quando si carica un'etichetta di versione (es. v1.0.1) li pubblica anche nella
+# pagina "Releases" della repo, dove chiunque li puo' scaricare.
+name: Costruzione
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Ambiente Python
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install -q -r requirements.txt
+      - name: Programma (tools/build_windows.bat)
+        shell: cmd
+        run: call tools\build_windows.bat < NUL
+      - name: Autocontrollo del programma costruito
+        shell: cmd
+        run: |
+          findstr /C:"ESITO: TUTTO BENE" dist\controllo.txt
+      - name: Installatore (Inno Setup)
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" dist\Urania.iss'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/Installa Urania.exe
+          if-no-files-found: error
+
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {macchina: macos-latest, nome: AppleSilicon}
+          - {macchina: macos-15-intel, nome: Intel}
+    runs-on: ${{ matrix.macchina }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: App e dmg (tools/build_mac.sh)
+        run: bash tools/build_mac.sh
+      - name: Autocontrollo del programma costruito
+        run: |
+          grep "ESITO: TUTTO BENE" dist/controllo.txt
+      - run: mv dist/Urania.dmg "dist/Urania-Mac-${{ matrix.nome }}.dmg"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mac-${{ matrix.nome }}
+          path: dist/Urania-Mac-${{ matrix.nome }}.dmg
+          if-no-files-found: error
+
+  pubblicazione:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: L'etichetta deve coincidere con la versione scritta nel programma
+        run: |
+          grep "__version__ = \"${GITHUB_REF_NAME#v}\"" urania/__init__.py
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Pubblica nella pagina Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # se la release esiste gia' (etichetta ricaricata) ne aggiorna testo e file
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Urania ${GITHUB_REF_NAME#v}" --notes-file docs/release.md ||
+          gh release edit "$GITHUB_REF_NAME" --notes-file docs/release.md
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber

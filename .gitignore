@@ -1,0 +1,10 @@
+# ambiente Python e prodotti della costruzione
+.venv/
+build/
+__pycache__/
+dist/*
+!dist/Urania.iss
+
+# restano sul PC: i test contengono dati di nascita di persone reali
+tests/
+bozzetti/

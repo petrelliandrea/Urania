@@ -1,0 +1,73 @@
+URANIA - LICENZE
+================
+
+Urania - Copyright (c) 2026 Andrea Petrelli
+
+Urania è software libero: puoi usarlo, copiarlo, modificarlo e darlo ad altri
+alle condizioni della GNU Affero General Public License, versione 3
+(file AGPL-3.0.txt in questa cartella).
+
+Il programma è distribuito nella speranza che sia utile, ma SENZA ALCUNA
+GARANZIA, nemmeno la garanzia implicita di commerciabilità o di idoneità a uno
+scopo particolare. I dettagli sono nella licenza.
+
+
+CODICE SORGENTE
+---------------
+
+Il codice sorgente completo (compresi gli script per costruire e installare il
+programma) è pubblicato su
+
+    https://github.com/petrelliandrea/Urania
+
+dove ogni versione distribuita ha la sua etichetta (per esempio "v1.0.0"), ed
+è anche nel file "Urania-<versione>-sorgenti.zip" che accompagna il programma.
+
+Se non hai ricevuto lo zip e non puoi usare il sito: chi ti ha dato questa
+copia di Urania si impegna a dartelo gratuitamente, su chiavetta o per posta
+elettronica, per almeno tre anni da quando ti ha consegnato il programma.
+L'offerta vale per chiunque possieda questa copia: basta chiederlo.
+
+
+COMPONENTI E LORO LICENZE
+-------------------------
+
+Il programma installato contiene, oltre al codice di Urania, i componenti
+elencati qui sotto. L'insieme è distribuito con licenza AGPL-3.0.
+
+* Urania (il codice proprio del programma)
+  Licenza MIT: Urania-MIT.txt
+
+* Swiss Ephemeris - Copyright (C) 1997-2021 Astrodienst AG, Svizzera
+  Libreria dei calcoli astronomici e file degli asteroidi (seas_*.se1),
+  usata tramite il modulo Python "pysweph".
+  Usata con licenza AGPL-3.0: SwissEphemeris.txt e AGPL-3.0.txt
+  Sorgenti: https://www.astro.com/swisseph/ e https://pypi.org/project/pysweph/
+
+* Qt 6 e Qt for Python (PySide6, Shiboken6) - Copyright (C) The Qt Company Ltd.
+  e altri autori
+  Questo programma usa Qt con licenza LGPL-3.0: LGPL-3.0.txt e GPL-3.0.txt
+  Le librerie Qt sono file separati (cartella "PySide6" del programma) e
+  possono essere sostituite con una versione modificata.
+  Sorgenti: https://www.qt.io/download-open-source e https://code.qt.io/
+
+* Python 3.13 - Copyright (c) Python Software Foundation
+  Licenza PSF: Python.txt (comprende le licenze di OpenSSL, SQLite, zlib e
+  degli altri componenti inclusi in Python)
+  Sorgenti: https://www.python.org/
+
+* tzdata (fusi orari e ora legale, dal database IANA)
+  Licenza Apache-2.0: tzdata.txt e Apache-2.0.txt
+  Sorgenti: https://pypi.org/project/tzdata/
+
+* Archivio delle località - dati di GeoNames, https://www.geonames.org/
+  Licenza Creative Commons Attribuzione 4.0:
+  https://creativecommons.org/licenses/by/4.0/deed.it
+  I dati sono stati selezionati e convertiti per Urania.
+
+* Orbite di Eris e Rumina (X e Y di Lisa Morpurgo)
+  Dati del servizio JPL Horizons (NASA/JPL), di pubblico dominio.
+
+* Avviatore del programma - PyInstaller, https://pyinstaller.org/
+  Licenza GPL-2.0 con un'eccezione che consente di distribuire i programmi
+  confezionati con qualunque licenza.
