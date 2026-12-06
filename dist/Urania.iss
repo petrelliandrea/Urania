@@ -12,7 +12,7 @@
 ; toccati ne' dall'installazione ne' dalla disinstallazione.
 
 #define AppName "Urania"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 
 [Setup]
 AppId={{6C0F2B7E-4D1A-4E6B-9C55-2A7B1F3E9D10}
