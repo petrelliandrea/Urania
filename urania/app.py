@@ -2025,8 +2025,9 @@ class MainWindow(QMainWindow):
             if tag is None:
                 if manual:
                     QMessageBox.warning(self, "Aggiornamenti",
-                                        "Non riesco a collegarmi a Internet per controllare.\n"
-                                        "Riprova più tardi.")
+                                        "Non riesco a controllare se c'è una versione nuova.\n"
+                                        "Verifica il collegamento a Internet e riprova "
+                                        "più tardi.")
                 return
             self.settings.setValue("updates_day", today)
             if updates.newer(tag, __version__):

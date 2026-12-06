@@ -2,12 +2,12 @@
 
 E' una sola richiesta in sola lettura; non parte nessun dato dell'archivio.
 """
-import json
-
 from PySide6.QtCore import QUrl
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
-API = "https://api.github.com/repos/petrelliandrea/Urania/releases/latest"
+# GitHub rimanda questo indirizzo a .../releases/tag/<etichetta dell'ultima release>.
+# Si usa la pagina e non il servizio dati (api.github.com), che accetta solo 60
+# richieste l'ora per indirizzo Internet: dietro una rete condivisa si esauriscono.
 PAGE = "https://github.com/petrelliandrea/Urania/releases/latest"
 
 
@@ -20,20 +20,24 @@ def newer(remote: str, local: str) -> bool:
     return a > b
 
 
+def tag_of(url: str) -> str | None:
+    """Etichetta in fondo all'indirizzo di una release, None se l'indirizzo e' un altro."""
+    _, found, tag = url.rpartition("/releases/tag/")
+    return tag if found and tag else None
+
+
 def check(manager: QNetworkAccessManager, done) -> None:
     """Chiama done(etichetta) con l'ultima release, o done(None) se non si riesce a saperlo."""
-    request = QNetworkRequest(QUrl(API))
-    request.setRawHeader(b"User-Agent", b"Urania")     # GitHub rifiuta le richieste anonime
+    request = QNetworkRequest(QUrl(PAGE))
+    request.setRawHeader(b"User-Agent", b"Urania")
+    request.setAttribute(QNetworkRequest.RedirectPolicyAttribute,
+                         QNetworkRequest.NoLessSafeRedirectPolicy)
     request.setTransferTimeout(8000)
-    reply = manager.get(request)
+    reply = manager.head(request)      # basta l'indirizzo d'arrivo, non la pagina
 
     def finished():
-        tag = None
-        if reply.error() == QNetworkReply.NoError:
-            try:
-                tag = str(json.loads(bytes(reply.readAll()))["tag_name"])
-            except (ValueError, KeyError, TypeError):
-                pass
+        ok = reply.error() == QNetworkReply.NoError
+        tag = tag_of(reply.url().toString()) if ok else None
         reply.deleteLater()
         done(tag)
 

@@ -99,6 +99,7 @@ def autotest(report_path: str) -> int:
         from urania import updates
         _qt = QApplication.instance() or QApplication([])
         assert updates.newer("v1.10.0", "1.9.3") and not updates.newer("v1.0.0", "1.0.0")
+        assert updates.tag_of(updates.PAGE.replace("latest", "tag/v1.2.3")) == "v1.2.3"
         # senza collegamento cifrato il controllo delle nuove versioni non puo' funzionare
         assert QSslSocket.supportsSsl(), "collegamento cifrato (TLS) non disponibile"
         return f"collegamento cifrato {QSslSocket.activeBackend()}"
